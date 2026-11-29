@@ -1,7 +1,61 @@
-from fastapi import FastAPI
+from dotenv import load_dotenv
+
+load_dotenv()
+
+from openai import OpenAIError
+from pydantic import BaseModel
+from app.answer import answer
+from app.doc import chunk, read_doc
+from app.search import Vectors
+
+from fastapi import FastAPI, HTTPException, UploadFile
 
 app=FastAPI()
+store=Vectors()
+
+class Question(BaseModel):
+    question:str
 
 @app.get("/api/health")
 def health():
     return {"status" :"ok"}
+
+@app.get("/api/documents")
+def documents():
+    return {"documents" : sorted({c['documents'] for c in store.chunks})} 
+
+@app.post("/api/upload")
+def upload(files: list[UploadFile]):
+    parsed=[]
+    for file in files:
+        data=file.file.read()
+        if not data:
+            raise HTTPException(400, f"{file.filename} is empty")
+        try: 
+            pages=read_doc(data, file.filename)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        except Exception as e:
+            raise HTTPException(422, f"Couldn't read {file.filename}.")
+        if not pages:
+            raise HTTPException(422, f"No text found in {file.filename}")
+        parsed.append((file.filename, pages))
+    try:
+        for name, pages in parsed:
+            store.add(chunk(pages))
+    except OpenAIError:
+        raise HTTPException(502,"Embedding request failed.")
+
+    return {"documents" : [{"name": name, "pages": len(pages)} for name, pages in parsed]}
+
+@app.post("/api/ask")
+def ask(body: Question):
+    question = body.question.strip()
+    if not question:
+        raise HTTPException(400, "Question is empty.")
+    if not store.chunks:
+        raise HTTPException(400, "Upload at least one document.")
+    try:
+        return answer(question, store.search(question, top_k=8))
+    except OpenAIError:
+        raise HTTPException(502, "Language model request failed.")
