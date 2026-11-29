@@ -1,15 +1,16 @@
 import numpy as np
 from openai import OpenAI
 
-model="text-embedding-3-small"
+EMBEDDING_MODEL="text-embedding-3-small"
 
 client=OpenAI()
 
+# Normalizing matrix to set vectors to same length so they are compared only by meaning
 def embed(texts: list[str]) ->np.ndarray:
     vectors=[]
     for start in range(0,len(texts),100):
         response=client.embeddings.create(
-            model=model,
+            model=EMBEDDING_MODEL,
             input=texts[start:start+100]
         )
         vectors.extend([e.embedding for e in response.data])

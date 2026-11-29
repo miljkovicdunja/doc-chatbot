@@ -31,16 +31,15 @@ def upload(files: list[UploadFile]):
     for file in files:
         data=file.file.read()
         if not data:
-            raise HTTPException(400, f"{file.filename} is empty")
+            raise HTTPException(400, f"{file.filename} is empty.")
         try: 
             pages=read_doc(data, file.filename)
-            print("UPLOAD:", file.filename, "pages:", len(pages))
         except ValueError as e:
             raise HTTPException(400, str(e))
-        except Exception as e:
+        except Exception:
             raise HTTPException(422, f"Couldn't read {file.filename}.")
         if not pages:
-            raise HTTPException(422, f"No text found in {file.filename}")
+            raise HTTPException(422, f"No text found in {file.filename}.")
         parsed.append((file.filename, pages))
     try:
          for name, pages in parsed:
@@ -59,10 +58,7 @@ def ask(body: Question):
     if not store.chunks:
         raise HTTPException(400, "Upload at least one document.")
     try:
-        results = store.search(question, top_k=8)
-        for r in results:
-            print(f"  [{r['score']:.3f}] {r['document']} p{r['page']}: {r['text'][:80]}")
-        return answer(question, results)
+        return answer(question, store.search(question, top_k=8))
     except OpenAIError:
         raise HTTPException(502, "Language model request failed.")
 

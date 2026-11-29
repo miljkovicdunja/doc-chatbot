@@ -1,20 +1,21 @@
 import os
 import subprocess
 import tempfile
-import pymupdf as fitz
+import pymupdf
 
 from pathlib import Path
 
 
 def read_pdf(data: bytes, name: str) -> list[dict]:
     pages = []
-    with fitz.open(stream=data, filetype="pdf") as doc:
+    with pymupdf.open(stream=data, filetype="pdf") as doc:
         for number, page in enumerate(doc, start=1):
             text = page.get_text().strip()
             if text:
                 pages.append({"document": name, "page": number, "text": text})
     return pages
 
+# Converting docx to pdf because docx doesn't store page numbers
 def docx_to_pdf(data: bytes) -> bytes:
     soffice = os.getenv("SOFFICE_PATH", "soffice")
     with tempfile.TemporaryDirectory() as tmp:
@@ -37,7 +38,8 @@ def read_doc(data: bytes, name: str) -> list[dict]:
         return read_pdf(docx_to_pdf(data), name)
     else:
         raise ValueError(f"Unsupported file type: {extension}")
-
+    
+# Overlapping to save context of a sentence if it's split between two chunks
 def chunk(pages: list[dict], size: int=150, overlap: int=50) -> list[dict]:
     chunks=[]
     step=size-overlap
