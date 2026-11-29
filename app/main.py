@@ -17,10 +17,6 @@ store=Vectors()
 class Question(BaseModel):
     question:str
 
-@app.get("/api/health")
-def health():
-    return {"status" :"ok"}
-
 @app.get("/api/documents")
 def documents():
     return {"documents" : sorted({c['document'] for c in store.chunks})} 
