@@ -38,4 +38,19 @@ def read_doc(data: bytes, name: str) -> list[dict]:
         return read_pdf(docx_to_pdf(data), name)
     else:
         raise ValueError(f"Unsupported file type: {extension}")
+
     
+def chunk(pages: list[dict], size: int=150, overlap: int=50) -> list[dict]:
+    chunks=[]
+    step=size-overlap
+    for page in pages:
+        words=page["text"].split()
+        for start in range(0,len(words), step):
+            chunks.append({
+                "document": page["document"],
+                "page": page["page"],
+                "text": " ".join(words[start:start+size])
+            })
+            if start+size >= len(words):
+                break
+    return chunks
