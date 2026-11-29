@@ -44,6 +44,7 @@ def upload(files: list[UploadFile]):
         parsed.append((file.filename, pages))
     try:
          for name, pages in parsed:
+            store.remove(name)
             store.add(chunk(pages))
     except OpenAIError:
         raise HTTPException(502,"Embedding request failed.")
@@ -64,6 +65,12 @@ def ask(body: Question):
         return answer(question, results)
     except OpenAIError:
         raise HTTPException(502, "Language model request failed.")
+
+@app.delete("/api/documents/{name}")
+def delete_document(name: str):
+    if not store.remove(name):
+        raise HTTPException(404, f"{name} not found.")
+    return {"deleted": name}
 
 
 app.mount("/", StaticFiles(directory=Path(__file__).parent / "frontend", html=True), name="frontend")

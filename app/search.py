@@ -39,5 +39,10 @@ class Vectors:
         best= np.argsort(scores)[::-1][:top_k]
         return [{**self.chunks[i], "score": float(scores[i])} for i in best]
     
-    
-    
+    def remove(self, document: str) -> bool:
+        keep = [i for i, c in enumerate(self.chunks) if c["document"] != document]
+        if len(keep) == len(self.chunks):
+            return False
+        self.chunks = [self.chunks[i] for i in keep]
+        self.vectors = self.vectors[keep] if keep else None
+        return True

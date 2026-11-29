@@ -29,7 +29,6 @@ def docx_to_pdf(data: bytes) -> bytes:
         return (Path(tmp)/"input.pdf").read_bytes()
 
 
-
 def read_doc(data: bytes, name: str) -> list[dict]:
     extension= name.lower().rsplit(".", 1)[-1]
     if extension == "pdf":
@@ -39,7 +38,6 @@ def read_doc(data: bytes, name: str) -> list[dict]:
     else:
         raise ValueError(f"Unsupported file type: {extension}")
 
-    
 def chunk(pages: list[dict], size: int=150, overlap: int=50) -> list[dict]:
     chunks=[]
     step=size-overlap

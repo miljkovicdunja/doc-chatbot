@@ -15,3 +15,5 @@ button:disabled { opacity: 0.6; cursor: wait; }
 #citations { padding-left: 20px; }
 #citations li { margin-bottom: 12px; }
 blockquote { margin: 6px 0 0; padding: 8px 12px; background: #f1f4fb; border-left: 3px solid #2453d6; }
+#documents li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.remove { padding: 4px 10px; font-size: 14px; color: #b42318; background: transparent; border: 1px solid #e3b4ae; }

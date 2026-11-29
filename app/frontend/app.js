@@ -22,16 +22,36 @@ function setStatus(element, message, isError = false) {
   element.textContent = message;
   element.classList.toggle("error", isError);
 }
+
 async function loadDocuments() {
   const data = await request("/api/documents");
   documentList.replaceChildren(
     ...data.documents.map((name) => {
       const item = document.createElement("li");
-      item.textContent = name;
+      const label = document.createElement("span");
+      label.textContent = name;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "remove";
+      button.textContent = "Remove";
+      button.addEventListener("click", () => removeDocument(name));
+      item.append(label, button);
       return item;
     })
   );
 }
+
+async function removeDocument(name) {
+  try {
+    await request(`/api/documents/${encodeURIComponent(name)}`, { method: "DELETE" });
+    setStatus(uploadStatus, `${name} removed.`);
+    await loadDocuments();
+  } catch (error) {
+    setStatus(uploadStatus, error.message, true);
+  }
+}
+
+
 uploadForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const formData = new FormData();
