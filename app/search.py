@@ -22,6 +22,8 @@ class Vectors:
         self.vectors=None
 
     def add(self, chunks: list[dict]):
+        if not chunks:
+            return
         new=embed([c["text"] for c in chunks])
         self.chunks.extend(chunks)
         if self.vectors is None:
@@ -29,7 +31,7 @@ class Vectors:
         else: 
             self.vectors = np.vstack([self.vectors, new])
 
-    def search(self, question: str, top_k: int=5) -> list[dict]:
+    def search(self, question: str, top_k: int=8) -> list[dict]:
         if not self.chunks:
             return []
         query=embed([question])[0]
