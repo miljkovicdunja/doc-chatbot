@@ -39,3 +39,5 @@ class Vectors:
         best= np.argsort(scores)[::-1][:top_k]
         return [{**self.chunks[i], "score": float(scores[i])} for i in best]
     
+    
+    

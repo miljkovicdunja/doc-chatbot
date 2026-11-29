@@ -16,7 +16,8 @@ Rules:
 -A quote must be copied word for word from that source, one or two sentences long.
 - Write the answer in the language of the question, even if the sources are in a different language.
 - Quotes must stay in the original language of the source, exactly as written. Never translate quotes.
-- First set "question_language" to the language the question is written in."""
+- First set "question_language" to the language the question is written in.
+- Copy quotes exactly, without adding or changing punctuation. Text from tables may have no period at the end."""
 
 Schema={
     "type": "object",
@@ -42,10 +43,15 @@ Schema={
 }
 
 def normalize(text: str) ->str:
+    text = text.translate(str.maketrans({
+        "“": '"', "”": '"', "„": '"', "‘": "'", "’": "'",
+        "–": "-", "—": "-",
+    }))
     return re.sub(r"\s+", " ", text).strip().casefold()
-
 def find_source(quote: str, chunks: list[dict], hint: int) -> int | None:
-    target = normalize(quote)
+    target = normalize(quote).strip(" .,;:!?\"'")
+    if not target:
+        return None
     order = [hint] + [i for i in range(len(chunks)) if i != hint]
     for i in order:
         if 0 <= i < len(chunks) and target in normalize(chunks[i]["text"]):
@@ -74,7 +80,7 @@ def answer(question: str, chunks: list[dict]) ->dict:
         },
     )
     result=json.loads(response.choices[0].message.content)
-  
+    print("RAW:", result)
     citation = []
     for c in result["citations"]:
         index = find_source(c["quote"], chunks, c["source"] - 1)

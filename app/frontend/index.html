@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Chatbot</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main>
+         <h1>Document Chatbot</h1>
+         <p class="hint">Upload documents and ask questions about their content.</p>
+
+         <section>
+            <h2>Documents</h2>
+            <form id="upload-form">
+                <input id="files" type="file" accept=".pdf, .docx" multiple required>
+                <button type="submit">Upload</button>
+            </form>
+            <p id="upload-status" class="status"></p>
+            <ul id="documents"></ul>
+         </section>
+
+         <section>
+            <h2>Ask a Question</h2>
+            <form id="ask-form">
+                <textarea id="question" rows="3" placeholder="Type your question here..." required></textarea>
+                <button type="submit">Ask</button>
+            </form>
+            <p id="ask-status" class="status"></p>
+            <div id="answer" hidden>
+                <p id="answer-text"></p>
+                <ol id="citations"></ol>
+            </div>
+        </section>
+    </main>
+   <script src="app.js"></script>
+</body>
+</html>

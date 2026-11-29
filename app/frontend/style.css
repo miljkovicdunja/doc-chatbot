@@ -1,0 +1,17 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f6f7f9; color: #1d2330; font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 16px; }
+h1 { margin: 0 0 4px; font-size: 28px; }
+h2 { margin: 0 0 12px; font-size: 18px; }
+section { background: #fff; border: 1px solid #e2e5ea; border-radius: 10px; padding: 20px; margin-top: 20px; }
+form { display: flex; gap: 10px; flex-wrap: wrap; }
+textarea { flex: 1 1 100%; padding: 10px; font: inherit; border: 1px solid #c9ced6; border-radius: 6px; resize: vertical; }
+button { padding: 10px 18px; font: inherit; color: #fff; background: #2453d6; border: 0; border-radius: 6px; cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: wait; }
+.hint, .status { color: #5b6475; }
+.error { color: #b42318; }
+#documents { margin: 12px 0 0; padding-left: 20px; }
+#answer-text { font-size: 17px; }
+#citations { padding-left: 20px; }
+#citations li { margin-bottom: 12px; }
+blockquote { margin: 6px 0 0; padding: 8px 12px; background: #f1f4fb; border-left: 3px solid #2453d6; }

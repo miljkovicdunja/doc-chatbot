@@ -1,7 +1,8 @@
 from dotenv import load_dotenv
 
 load_dotenv()
-
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 from openai import OpenAIError
 from pydantic import BaseModel
 from app.answer import answer
@@ -22,7 +23,7 @@ def health():
 
 @app.get("/api/documents")
 def documents():
-    return {"documents" : sorted({c['documents'] for c in store.chunks})} 
+    return {"documents" : sorted({c['document'] for c in store.chunks})} 
 
 @app.post("/api/upload")
 def upload(files: list[UploadFile]):
@@ -33,6 +34,7 @@ def upload(files: list[UploadFile]):
             raise HTTPException(400, f"{file.filename} is empty")
         try: 
             pages=read_doc(data, file.filename)
+            print("UPLOAD:", file.filename, "pages:", len(pages))
         except ValueError as e:
             raise HTTPException(400, str(e))
         except Exception as e:
@@ -41,7 +43,7 @@ def upload(files: list[UploadFile]):
             raise HTTPException(422, f"No text found in {file.filename}")
         parsed.append((file.filename, pages))
     try:
-        for name, pages in parsed:
+         for name, pages in parsed:
             store.add(chunk(pages))
     except OpenAIError:
         raise HTTPException(502,"Embedding request failed.")
@@ -56,6 +58,12 @@ def ask(body: Question):
     if not store.chunks:
         raise HTTPException(400, "Upload at least one document.")
     try:
-        return answer(question, store.search(question, top_k=8))
+        results = store.search(question, top_k=8)
+        for r in results:
+            print(f"  [{r['score']:.3f}] {r['document']} p{r['page']}: {r['text'][:80]}")
+        return answer(question, results)
     except OpenAIError:
         raise HTTPException(502, "Language model request failed.")
+
+
+app.mount("/", StaticFiles(directory=Path(__file__).parent / "frontend", html=True), name="frontend")
