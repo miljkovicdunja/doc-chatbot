@@ -1,0 +1,39 @@
+import numpy as np
+from openai import OpenAI
+
+model="text-embedding-3-small"
+
+client=OpenAI()
+
+def embed(texts: list[str]) ->np.ndarray:
+    vectors=[]
+    for start in range(0,len(texts),100):
+        response=client.embeddings.create(
+            model=model,
+            input=texts[start:start+100]
+        )
+        vectors.extend([e.embedding for e in response.data])
+    matrix = np.array(vectors)
+    return matrix / np.linalg.norm(matrix, axis=1, keepdims=True)
+
+class Vectors:
+    def __init__(self):
+        self.chunks=[]
+        self.vectors=None
+
+    def add(self, chunks: list[dict]):
+        new=embed([c["text"] for c in chunks])
+        self.chunks.extend(chunks)
+        if self.vectors is None:
+            self.vectors=new
+        else: 
+            self.vectors = np.vstack([self.vectors, new])
+
+    def search(self, question: str, top_k: int=5) -> list[dict]:
+        if not self.chunks:
+            return []
+        query=embed([question])[0]
+        scores=self.vectors @ query
+        best= np.argsort(scores)[::-1][:top_k]
+        return [{**self.chunks[i], "score": float(scores[i])} for i in best]
+    
